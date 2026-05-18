@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Λατινικά – Ερωτήσεις Εισαγωγής</title>
+  <style>
+    /* ── Reset & base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      background: #f5f3ee;
+      color: #1a1a2e;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #7b1e1e 0%, #a83232 100%);
+      color: #fff;
+      padding: 2rem 1.5rem 1.5rem;
+      text-align: center;
+    }
+    header h1 { font-size: 1.9rem; letter-spacing: .04em; }
+    header p  { margin-top: .4rem; opacity: .85; font-size: .95rem; }
+
+    /* ── Tab bar ── */
+    .tab-bar {
+      display: flex;
+      justify-content: center;
+      gap: .5rem;
+      background: #fff;
+      border-bottom: 2px solid #e0d9ce;
+      padding: .6rem 1rem;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: .5rem 1.2rem;
+      border: 2px solid transparent;
+      border-radius: 2rem;
+      background: #f0ece4;
+      cursor: pointer;
+      font-size: .9rem;
+      font-weight: 600;
+      transition: all .2s;
+      color: #4a4a5a;
+    }
+    .tab-btn:hover  { background: #e8e0d0; }
+    .tab-btn.active { background: #7b1e1e; color: #fff; border-color: #7b1e1e; }
+
+    /* ── Main container ── */
+    .container {
+      max-width: 820px;
+      margin: 2rem auto;
+      padding: 0 1rem 4rem;
+    }
+
+    /* ── Section ── */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #7b1e1e;
+      margin-bottom: 1.5rem;
+      padding-bottom: .5rem;
+      border-bottom: 2px solid #d4b8a0;
+    }
+
+    /* ── Score bar ── */
+    .score-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: .75rem;
+      padding: .8rem 1.2rem;
+      margin-bottom: 1.5rem;
+      font-size: .9rem;
+      color: #555;
+    }
+    .score-num { font-size: 1.1rem; font-weight: 700; color: #7b1e1e; }
+
+    /* ── Question card ── */
+    .q-card {
+      background: #fff;
+      border-radius: .9rem;
+      padding: 1.2rem 1.4rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,.06);
+      border: 1.5px solid #e8e0d5;
+      transition: border-color .2s;
+    }
+    .q-card.correct  { border-color: #2e7d32; background: #f1fdf2; }
+    .q-card.wrong    { border-color: #c62828; background: #fff5f5; }
+
+    .q-text {
+      font-size: .97rem;
+      line-height: 1.55;
+      margin-bottom: .8rem;
+      font-weight: 500;
+    }
+    .q-num {
+      display: inline-block;
+      background: #7b1e1e;
+      color: #fff;
+      border-radius: 50%;
+      width: 1.6rem;
+      height: 1.6rem;
+      text-align: center;
+      line-height: 1.6rem;
+      font-size: .8rem;
+      font-weight: 700;
+      margin-right: .5rem;
+      flex-shrink: 0;
+    }
+
+    /* ── True / False buttons ── */
+    .tf-btns {
+      display: flex;
+      gap: .6rem;
+      flex-wrap: wrap;
+    }
+    .tf-btn {
+      padding: .45rem 1.4rem;
+      border-radius: .5rem;
+      border: 2px solid #ccc;
+      background: #f7f5f0;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: .88rem;
+      transition: all .18s;
+    }
+    .tf-btn:hover:not(:disabled) { border-color: #7b1e1e; color: #7b1e1e; }
+    .tf-btn.selected-correct { background: #2e7d32; color: #fff; border-color: #2e7d32; }
+    .tf-btn.selected-wrong   { background: #c62828; color: #fff; border-color: #c62828; }
+    .tf-btn.reveal-correct   { background: #2e7d32; color: #fff; border-color: #2e7d32; opacity: .7; }
+    .tf-btn:disabled { cursor: default; }
+
+    /* ── Multiple choice ── */
+    .mc-options { list-style: none; display: flex; flex-direction: column; gap: .45rem; }
+    .mc-options li {
+      padding: .5rem .9rem;
+      border-radius: .5rem;
+      border: 2px solid #ddd;
+      background: #f7f5f0;
+      cursor: pointer;
+      font-size: .9rem;
+      transition: all .18s;
+    }
+    .mc-options li:hover:not(.disabled) { border-color: #7b1e1e; background: #fdf5f0; }
+    .mc-options li.selected-correct { background: #2e7d32; color: #fff; border-color: #2e7d32; }
+    .mc-options li.selected-wrong   { background: #c62828; color: #fff; border-color: #c62828; }
+    .mc-options li.reveal-correct   { background: #2e7d32; color: #fff; border-color: #2e7d32; opacity: .75; }
+    .mc-options li.disabled { cursor: default; pointer-events: none; }
+
+    /* ── Feedback ── */
+    .feedback {
+      margin-top: .6rem;
+      font-size: .82rem;
+      font-weight: 600;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok  { color: #2e7d32; }
+    .feedback.err { color: #c62828; }
+
+    /* ── Correction hint ── */
+    .correction {
+      display: none;
+      margin-top: .5rem;
+      background: #fff8e1;
+      border-left: 3px solid #f9a825;
+      padding: .45rem .75rem;
+      border-radius: 0 .4rem .4rem 0;
+      font-size: .82rem;
+      color: #5d4037;
+      line-height: 1.5;
+    }
+    .correction.show { display: block; }
+    .correction strong { color: #7b1e1e; }
+
+    /* ── Matching drag & drop ── */
+    .match-instructions {
+      font-size: .83rem;
+      color: #666;
+      margin-bottom: 1rem;
+      background: #fff8f0;
+      border-left: 3px solid #d4a76a;
+      padding: .5rem .8rem;
+      border-radius: 0 .4rem .4rem 0;
+    }
+
+    /* Pool of draggable chips (Στήλη Α) */
+    .chip-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      background: #fff;
+      border: 2px dashed #d4b8a0;
+      border-radius: .75rem;
+      padding: .8rem;
+      min-height: 3.5rem;
+      margin-bottom: 1.2rem;
+    }
+
+    /* Individual chip */
+    .chip {
+      padding: .45rem .9rem;
+      border-radius: .5rem;
+      color: #fff;
+      font-size: .88rem;
+      font-weight: 700;
+      cursor: grab;
+      user-select: none;
+      transition: transform .15s, opacity .15s, box-shadow .15s;
+      box-shadow: 0 2px 6px rgba(0,0,0,.18);
+      white-space: nowrap;
+    }
+    .chip:active  { cursor: grabbing; }
+    .chip.dragging { opacity: .45; transform: scale(.97); }
+    .chip.disabled { cursor: default; pointer-events: none; }
+
+    /* Row for each Στήλη Β item */
+    .match-row {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      background: #fff;
+      border-radius: .75rem;
+      padding: .6rem .9rem;
+      margin-bottom: .5rem;
+      box-shadow: 0 1px 5px rgba(0,0,0,.06);
+      border: 1.5px solid #e8e0d5;
+    }
+    .match-row.correct { border-color: #2e7d32; background: #f1fdf2; }
+    .match-row.wrong   { border-color: #c62828; background: #fff5f5; }
+
+    /* Drop zone inside each row */
+    .drop-zone {
+      flex-shrink: 0;
+      width: 110px;
+      min-height: 2.4rem;
+      border: 2px dashed #bbb;
+      border-radius: .5rem;
+      background: #f7f5f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .78rem;
+      color: #aaa;
+      transition: border-color .15s, background .15s;
+    }
+    .drop-zone.drag-over { border-color: #7b1e1e; background: #fdf0f0; }
+    .drop-zone.filled    { border-style: solid; border-color: #888; background: transparent; padding: .15rem; }
+    .drop-zone.correct   { border-color: #2e7d32; background: #e8f5e9; }
+    .drop-zone.wrong     { border-color: #c62828; background: #ffebee; }
+
+    /* Chip placed inside a drop zone */
+    .drop-zone .chip {
+      width: 100%;
+      text-align: center;
+      font-size: .8rem;
+      padding: .35rem .4rem;
+      box-shadow: none;
+      white-space: normal;
+      line-height: 1.2;
+    }
+
+    .match-b-text {
+      flex: 1;
+      font-size: .92rem;
+      line-height: 1.4;
+    }
+
+    /* ── Buttons ── */
+    .btn-row {
+      display: flex;
+      gap: .8rem;
+      flex-wrap: wrap;
+      margin-top: 1.4rem;
+    }
+    .btn {
+      padding: .6rem 1.5rem;
+      border-radius: .5rem;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: .9rem;
+      transition: all .18s;
+    }
+    .btn-primary { background: #7b1e1e; color: #fff; }
+    .btn-primary:hover { background: #9b2c2c; }
+    .btn-secondary { background: #e0d9ce; color: #444; }
+    .btn-secondary:hover { background: #cdc4b5; }
+
+    /* ── Result panel ── */
+    .result-panel {
+      display: none;
+      background: #fff;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-top: 1.5rem;
+      text-align: center;
+      border: 2px solid #d4b8a0;
+    }
+    .result-panel.show { display: block; }
+    .result-panel h3 { font-size: 1.5rem; margin-bottom: .5rem; color: #7b1e1e; }
+    .result-panel p  { color: #555; font-size: .95rem; }
+    .grade-emoji { font-size: 2.5rem; }
+
+    @media (max-width: 580px) {
+      header h1 { font-size: 1.4rem; }
+      .match-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Λατινικά – Ερωτήσεις Εισαγωγής</h1>
+</header>
+
+<!-- Tab bar -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('st')">Σωστό – Λάθος</button>
+  <button class="tab-btn"       onclick="switchTab('mc')">Πολλαπλής Επιλογής</button>
+  <button class="tab-btn"       onclick="switchTab('ma')">Αντιστοίχιση</button>
+</div>
+
+<div class="container">
+
+  <!-- ════════════════════════════════════════
+       SECTION 1 · ΣΩΣΤΟ – ΛΑΘΟΣ
+  ════════════════════════════════════════ -->
+  <div id="sec-st" class="section active">
+    <p class="section-title">Ερωτήσεις Σωστό – Λάθος</p>
+
+    <div class="score-bar">
+      <span>Βαθμολογία</span>
+      <span class="score-num" id="st-score">0 / 20</span>
+    </div>
+
+    <div id="st-questions"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary"   onclick="checkAll('st')">Έλεγχος Όλων</button>
+      <button class="btn btn-secondary" onclick="resetSection('st')">Επαναφορά</button>
+    </div>
+
+    <div id="st-result" class="result-panel"></div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       SECTION 2 · ΠΟΛΛΑΠΛΗΣ ΕΠΙΛΟΓΗΣ
+  ════════════════════════════════════════ -->
+  <div id="sec-mc" class="section">
+    <p class="section-title">Ερωτήσεις Πολλαπλής Επιλογής</p>
+
+    <div class="score-bar">
+      <span>Βαθμολογία</span>
+      <span class="score-num" id="mc-score">0 / 20</span>
+    </div>
+
+    <div id="mc-questions"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary"   onclick="checkAll('mc')">Έλεγχος Όλων</button>
+      <button class="btn btn-secondary" onclick="resetSection('mc')">Επαναφορά</button>
+    </div>
+
+    <div id="mc-result" class="result-panel"></div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       SECTION 3 · ΑΝΤΙΣΤΟΙΧΙΣΗ
+  ════════════════════════════════════════ -->
+  <div id="sec-ma" class="section">
+    <p class="section-title">Ερωτήσεις Αντιστοίχισης</p>
+
+    <div class="score-bar">
+      <span>Βαθμολογία</span>
+      <span class="score-num" id="ma-score">0 / 10</span>
+    </div>
+
+    <p class="match-instructions">
+      🖱️ Σύρε κάθε όνομα από τη <strong>Στήλη Α</strong> στο κενό κουτί δίπλα από τη σωστή απάντηση.
+    </p>
+
+    <!-- Draggable chips pool -->
+    <div class="chip-pool" id="ma-pool"></div>
+
+    <!-- Στήλη Β rows with drop zones -->
+    <div id="ma-rows"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary"   onclick="checkMatching()">Έλεγχος</button>
+      <button class="btn btn-secondary" onclick="resetSection('ma')">Επαναφορά</button>
+    </div>
+
+    <div id="ma-result" class="result-panel"></div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+/* ─────────────────────────────────────────────────────────
+   DATA
+───────────────────────────────────────────────────────── */
+
+const stData = [
+  { q: "Η λατινική γλώσσα ανήκει στην ινδοευρωπαϊκή οικογένεια.", ans: true, hint: "Η λατινική <strong>ανήκει στην ινδοευρωπαϊκή γλωσσική οικογένεια</strong>, όπως και η ελληνική." },
+  { q: "Η ελληνική επικρατούσε στις δυτικές περιοχές της ρωμαϊκής αυτοκρατορίας.", ans: false, hint: "Η ελληνική επικρατούσε στις <strong>ανατολικές</strong> περιοχές, ενώ η λατινική ήταν η γλώσσα των δυτικών περιοχών." },
+  { q: "Το πρώτο δάνειο των Ρωμαίων από τους Έλληνες ήταν το αλφάβητο.", ans: true, hint: "Το <strong>αλφάβητο</strong> ήταν το πρώτο δάνειο — το υιοθέτησαν τον 8ο/7ο αιώνα π.Χ. από την αποικία της Κύμης." },
+  { q: "Ο Λίβιος Ανδρόνικος ήταν Ρωμαίος στρατηγός.", ans: false, hint: "Ο Λίβιος Ανδρόνικος ήταν <strong>Έλληνας αιχμάλωτος πολέμου</strong> που οργάνωσε θεατρικές παραστάσεις στη Ρώμη το 240 π.Χ." },
+  { q: "Η ρωμαϊκή λογοτεχνία γεννήθηκε το 240 π.Χ. υπό την επίδραση της ελληνικής.", ans: true, hint: "Το <strong>240 π.Χ.</strong> είναι η γενέθλιος χρονολογία της ρωμαϊκής λογοτεχνίας, όταν ο Λίβιος Ανδρόνικος ανέβασε τα πρώτα θεατρικά έργα." },
+  { q: "Η κωμωδία ήταν το πρώτο είδος που ωρίμασε στη Ρώμη.", ans: true, hint: "Η <strong>κωμωδία</strong> ωρίμασε πρώτη στη Ρώμη (ενώ στους Έλληνες ήταν το τελευταίο), με κυριότερους εκπροσώπους τον Πλαύτο και τον Τερέντιο." },
+  { q: "Ο Έννιος έγραψε την Αινειάδα.", ans: false, hint: "Την <strong>Αινειάδα</strong> έγραψε ο <strong>Βεργίλιος</strong>. Ο Έννιος έγραψε τα <strong>Χρονικά (Annales)</strong>, ένα ιστορικό έπος σε δακτυλικό εξάμετρο." },
+  { q: "Η σάτιρα είναι καθαρά ελληνικό είδος.", ans: false, hint: "Η σάτιρα είναι <strong>καθαρά ρωμαϊκό είδος</strong> — ένα από τα λίγα που δεν προέρχεται από την ελληνική λογοτεχνία." },
+  { q: "Ο Κικέρων ήταν σημαντικός ρήτορας και πολιτικός.", ans: true, hint: "Ο <strong>Κικέρων</strong> ήταν σπουδαίος ρήτορας, πολιτικός και φιλόσοφος — θεωρείται ένας από τους σημαντικότερους της παγκόσμιας λογοτεχνίας." },
+  { q: "Ο Οράτιος υπήρξε ένας από τους σημαντικότερους ποιητές της Αυγούστειας εποχής.", ans: true, hint: "Ο <strong>Οράτιος</strong> ήταν λυρικός ποιητής της Αυγούστειας εποχής που «πρώτος μετέφερε το αιολικό άσμα» στη Ρώμη." },
+  { q: "Ο Βεργίλιος συνδύασε στην Αινειάδα στοιχεία από την Ιλιάδα και την Οδύσσεια.", ans: true, hint: "Η <strong>Αινειάδα</strong> συνδυάζει στοιχεία και από τα δύο ομηρικά έπη: η αναχώρηση από την Τροία παραπέμπει στην Οδύσσεια, ενώ οι πόλεμοι στο Λάτιο στην Ιλιάδα." },
+  { q: "Η λατινική γλώσσα έμεινε στάσιμη κατά την κλασική εποχή.", ans: false, hint: "Κατά την κλασική εποχή η λατινική <strong>αναπτύχθηκε και ωρίμασε</strong> — έγινε ένα όργανο ικανό να διατυπώνει ποιοτικό έντεχνο λόγο." },
+  { q: "Ο Τίτος Λίβιος έγραψε για την ιστορία της Ρώμης.", ans: true, hint: "Ο <strong>Τίτος Λίβιος</strong> παρουσίασε τη διαδρομή της Ρώμης από την ίδρυσή της μέχρι το τέλος του 1ου αιώνα π.Χ." },
+  { q: "Οι Ρωμαίοι λογοτέχνες γνώριζαν μόνο τη λατινική γλώσσα.", ans: false, hint: "Οι Ρωμαίοι λογοτέχνες γνώριζαν <strong>και τις δύο γλώσσες</strong> — λατινική και ελληνική — καθώς και τις αντίστοιχες λογοτεχνίες." },
+  { q: "Οι Ρωμαίοι αλλοίωναν ή μεταμόρφωναν τα ελληνικά είδη.", ans: true, hint: "Οι Ρωμαίοι δεν αρκούνταν στην απλή μίμηση — <strong>αλλοίωναν, μεταμόρφωναν</strong> τα ελληνικά είδη ή παρήγαν εντελώς νέα." },
+  { q: "Η τραγωδία αντλούσε συχνά θέματα από τον Τρωικό πόλεμο.", ans: true, hint: "Τα θέματα της ρωμαϊκής τραγωδίας προέρχονταν κυρίως από την ελληνική λογοτεχνία και ιδίως τον <strong>Τρωικό πόλεμο</strong>." },
+  { q: "Η περιγραφική διαίρεση θεωρείται πιο επιστημονική από την αριστοκρατική αξιολόγηση.", ans: true, hint: "Η <strong>αριστοκρατική αξιολόγηση</strong> (Χρυσός/Αργυρός/Χαλκούς Αιών) θεωρείται <strong>αντιεπιστημονική</strong>, ενώ η περιγραφική διαίρεση είναι πιο αντικειμενική." },
+  { q: "Ο Οβίδιος ήταν ο τελευταίος από τους Ρωμαίους ελεγειακούς.", ans: true, hint: "Ο <strong>Οβίδιος</strong> ήταν ο τελευταίος ελεγειακός ποιητής — ακολούθησε τον Τίβουλλο και τον Προπέρτιο, ανανεώνοντας ταυτόχρονα την επική ποίηση." },
+  { q: "Η ρωμαϊκή πεζογραφία επηρεάστηκε από τον Θουκυδίδη.", ans: true, hint: "Ο <strong>Σαλλούστιος Κρίσπος</strong> ήταν θαυμαστής του Θουκυδίδη και διέπρεψε στην ιστορική μονογραφία ακολουθώντας το πρότυπό του." },
+  { q: "Ο Βιτρούβιος έγραψε για την αρχιτεκτονική.", ans: true, hint: "Ο <strong>Βιτρούβιος</strong> έγραψε το <strong>«De architectura»</strong>, ένα εξειδικευμένο σύγγραμμα που αποδεικνύει τις προχωρημένες αρχιτεκτονικές γνώσεις των Ρωμαίων." },
+];
+
+const mcData = [
+  {
+    q: "Η λατινική γλώσσα ήταν:",
+    opts: ["σημητική γλώσσα", "ινδοευρωπαϊκή γλώσσα", "σλαβική γλώσσα", "ανατολική γλώσσα"],
+    ans: 1,
+    hint: "Η λατινική ανήκει στην <strong>ινδοευρωπαϊκή γλωσσική οικογένεια</strong>, όπως και η ελληνική."
+  },
+  {
+    q: "Πού επικρατούσε η ελληνική γλώσσα;",
+    opts: ["στη δυτική ρωμαϊκή αυτοκρατορία", "στην ανατολική ρωμαϊκή αυτοκρατορία", "στην κεντρική Ιταλία", "στη Γαλατία"],
+    ans: 1,
+    hint: "Η ελληνική επικρατούσε στις <strong>ανατολικές περιοχές</strong> της αυτοκρατορίας, ενώ η λατινική στις δυτικές."
+  },
+  {
+    q: "Το πρώτο δάνειο των Ρωμαίων από τους Έλληνες ήταν:",
+    opts: ["η φιλοσοφία", "η τραγωδία", "το αλφάβητο", "η αρχιτεκτονική"],
+    ans: 2,
+    hint: "Το <strong>αλφάβητο</strong> ήταν το πρώτο δάνειο — οι Ρωμαίοι το υιοθέτησαν τον 8ο/7ο αιώνα π.Χ. από την αποικία της Κύμης."
+  },
+  {
+    q: "Ο Λίβιος Ανδρόνικος μετέφρασε:",
+    opts: ["την Ιλιάδα", "την Οδύσσεια", "την Αινειάδα", "τον Θεόκριτο"],
+    ans: 1,
+    hint: "Ο Λίβιος Ανδρόνικος μετέφρασε την <strong>Οδύσσεια</strong> του Ομήρου χρησιμοποιώντας τον «σατούρνιο» στίχο."
+  },
+  {
+    q: "Ποιο είδος ωρίμασε πρώτο στη Ρώμη;",
+    opts: ["το έπος", "η κωμωδία", "η τραγωδία", "η σάτιρα"],
+    ans: 1,
+    hint: "Η <strong>κωμωδία</strong> ωρίμασε πρώτη — με κυριότερους εκπροσώπους τον Πλαύτο και τον Τερέντιο, υπό την επίδραση της Νέας Κωμωδίας."
+  },
+  {
+    q: "Ποιος έγραψε τα «Χρονικά» (Annales);",
+    opts: ["ο Βεργίλιος", "ο Κάτουλλος", "ο Έννιος", "ο Οράτιος"],
+    ans: 2,
+    hint: "Ο <strong>Έννιος</strong> έγραψε τα Χρονικά (Annales), ένα ιστορικό έπος σε δακτυλικό εξάμετρο που θεωρούνταν «εθνικό» έργο πριν από την Αινειάδα."
+  },
+  {
+    q: "Η σάτιρα στη Ρώμη ήταν:",
+    opts: ["ελληνικό είδος", "ρωμαϊκό είδος", "μικτό είδος", "σκανδιναβικό είδος"],
+    ans: 1,
+    hint: "Η σάτιρα είναι <strong>καθαρά ρωμαϊκό είδος</strong> — ένα από τα ελάχιστα που δεν προέρχεται από την ελληνική λογοτεχνία."
+  },
+  {
+    q: "Ποιος ήταν κορυφαίος Ρωμαίος ρήτορας;",
+    opts: ["ο Οράτιος", "ο Κικέρων", "ο Οβίδιος", "ο Βιτρούβιος"],
+    ans: 1,
+    hint: "Ο <strong>Κικέρων</strong> ήταν ο σπουδαιότερος Ρωμαίος ρήτορας — έγραψε δικανικούς και φιλοσοφικούς λόγους και θεωρείται κορυφαίος της παγκόσμιας λογοτεχνίας."
+  },
+  {
+    q: "Ο Οράτιος μετέφερε στη Ρώμη:",
+    opts: ["το αιολικό άσμα", "τη ραψωδία", "την τραγωδία", "την πολιτική σάτιρα"],
+    ans: 0,
+    hint: "Ο Οράτιος «<strong>πρώτος μετέφερε το αιολικό άσμα</strong>» στη Ρώμη — εμπνεόμενος από τους αιολικούς λυρικούς ποιητές της Ελλάδας."
+  },
+  {
+    q: "Η Αινειάδα αποτελεί:",
+    opts: ["κωμωδία", "ιστορικό έργο", "εθνικό έπος", "σάτιρα"],
+    ans: 2,
+    hint: "Η <strong>Αινειάδα</strong> είναι το <strong>εθνικό έπος</strong> των Ρωμαίων — γραμμένο από τον Βεργίλιο, αφηγείται την αναχώρηση του Αινεία από την Τροία."
+  },
+  {
+    q: "Ο Τίτος Λίβιος έγραψε:",
+    opts: ["Για την αρχιτεκτονική", "Για τη γεωργία", "Την ιστορία της Ρώμης", "Μυθολογικούς μύθους"],
+    ans: 2,
+    hint: "Ο <strong>Τίτος Λίβιος</strong> παρουσίασε <strong>την ιστορία της Ρώμης</strong> από την ίδρυσή της μέχρι το τέλος του 1ου αιώνα π.Χ., με έμφαση στις παραδοσιακές ρωμαϊκές αξίες."
+  },
+  {
+    q: "Ο Βιτρούβιος έγραψε:",
+    opts: ["De architectura", "De agricultura", "De cultura", "Annales"],
+    ans: 0,
+    hint: "Ο <strong>Βιτρούβιος</strong> έγραψε το <strong>«De architectura»</strong> — ένα εξειδικευμένο σύγγραμμα αρχιτεκτονικής."
+  },
+  {
+    q: "Η περιγραφική διαίρεση της ρωμαϊκής λογοτεχνίας περιλαμβάνει:",
+    opts: [
+      "Χρυσό και Αργυρό αιώνα",
+      "Προκλασική, κλασική, μετακλασική, ύστερη αρχαιότητα",
+      "Δημοκρατική και Αυγούστεια",
+      "Κλασική και Αναγεννησιακή"
+    ],
+    ans: 1,
+    hint: "Η περιγραφική διαίρεση χωρίζει τη ρωμαϊκή λογοτεχνία σε <strong>τέσσερις εποχές</strong>: προκλασική, κλασική, μετακλασική και ύστερη αρχαιότητα."
+  },
+  {
+    q: "Ο Οβίδιος έγραψε τις:",
+    opts: ["Μεταμορφώσεις", "Ελεγείες του Έρωτα", "Αινειάδα", "Χρονικά"],
+    ans: 0,
+    hint: "Ο <strong>Οβίδιος</strong> έγραψε τις <strong>Μεταμορφώσεις</strong> — ένα έργο με περίπου 250 μύθους ελληνικής προέλευσης."
+  },
+  {
+    q: "Ποιον ανταγωνίστηκε ο Βεργίλιος;",
+    opts: ["τον Όμηρο", "τον Καλλίμαχο", "τον Θουκυδίδη", "τον Κάτουλλο"],
+    ans: 0,
+    hint: "Ο <strong>Βεργίλιος</strong> ανταγωνίστηκε τον <strong>Όμηρο</strong> (και τον Θεόκριτο) — η Αινειάδα είναι απάντηση στα ομηρικά έπη."
+  },
+  {
+    q: "Ο Σαλλούστιος Κρίσπος επηρεάστηκε από:",
+    opts: ["τον Πλάτωνα", "τον Θουκυδίδη", "τον Όμηρο", "τον Αριστοτέλη"],
+    ans: 1,
+    hint: "Ο <strong>Σαλλούστιος</strong> ήταν θαυμαστής του <strong>Θουκυδίδη</strong> και διέπρεψε στην ιστορική μονογραφία ακολουθώντας το πρότυπό του."
+  },
+  {
+    q: "Η τραγωδία στη Ρώμη αντλεί θέματα κυρίως από:",
+    opts: [
+      "τον Πελοποννησιακό πόλεμο",
+      "τον Τρωικό πόλεμο",
+      "την ίδρυση της Ρώμης",
+      "τη ρωμαϊκή καθημερινότητα"
+    ],
+    ans: 1,
+    hint: "Τα θέματα της ρωμαϊκής τραγωδίας προέρχονταν κυρίως από την ελληνική λογοτεχνία και ιδίως τον <strong>Τρωικό πόλεμο</strong>."
+  },
+  {
+    q: "Ο Κάτουλλος ανήκε στο:",
+    opts: [
+      "κίνημα των Νεωτέρων",
+      "κλασικιστικό κίνημα",
+      "σχολή των ρητόρων",
+      "κίνημα των ιστορικών"
+    ],
+    ans: 0,
+    hint: "Ο <strong>Κάτουλλος</strong> ήταν ο πιο γνωστός εκπρόσωπος του <strong>κινήματος των Νεωτέρων</strong> — επηρεασμένος από την ελληνιστική ποίηση και τον Καλλίμαχο."
+  },
+  {
+    q: "Η λατινική γλώσσα κορυφώθηκε:",
+    opts: ["στην κλασική εποχή", "στην προκλασική", "στη μετακλασική", "στην ύστερη αρχαιότητα"],
+    ans: 0,
+    hint: "Η λατινική κορυφώθηκε στην <strong>κλασική εποχή</strong> (100 π.Χ.–14 μ.Χ.) — έγινε ένα όργανο υψηλής δημιουργίας ικανό να ανταγωνιστεί τα ελληνικά πρότυπα."
+  },
+  {
+    q: "Οι Ρωμαίοι επηρεάστηκαν από τα ελληνικά πρότυπα:",
+    opts: ["μόνο κλασικά", "μόνο αρχαϊκά", "από διάφορες χρονικές περιόδους", "καθόλου"],
+    ans: 2,
+    hint: "Οι Ρωμαίοι απομιμούνταν <strong>ταυτόχρονα ελληνιστικά, κλασικά και αρχαϊκά</strong> ελληνικά πρότυπα — αυτό είναι ένα από τα ιδιαίτερα χαρακτηριστικά της ρωμαϊκής λογοτεχνίας."
+  },
+];
+
+const maData = {
+  colA: [
+    { id: 1, label: "1. Βεργίλιος" },
+    { id: 2, label: "2. Οβίδιος" },
+    { id: 3, label: "3. Κικέρων" },
+    { id: 4, label: "4. Έννιος" },
+    { id: 5, label: "5. Λίβιος Ανδρόνικος" },
+    { id: 6, label: "6. Οράτιος" },
+    { id: 7, label: "7. Σαλλούστιος Κρίσπος" },
+    { id: 8, label: "8. Τίτος Λίβιος" },
+    { id: 9, label: "9. Βιτρούβιος" },
+    { id: 10, label: "10. Κάτουλλος" },
+  ],
+  colB: [
+    { id: "α", label: "α. Ιστορία της Ρώμης" },
+    { id: "β", label: "β. Αινειάδα" },
+    { id: "γ", label: "γ. Ρωμαίος ρήτορας" },
+    { id: "δ", label: "δ. Χρονικά (Annales)" },
+    { id: "ε", label: "ε. Μεταμορφώσεις" },
+    { id: "στ", label: "στ. Αιολικό άσμα" },
+    { id: "ζ", label: "ζ. Ιστορική μονογραφία" },
+    { id: "η", label: "η. Μετάφραση Οδύσσειας" },
+    { id: "θ", label: "θ. De architectura" },
+    { id: "ι", label: "ι. Κίνημα των Νεωτέρων" },
+  ],
+  // correct: colA id → colB id
+  correct: {
+    1: "β", 2: "ε", 3: "γ", 4: "δ", 5: "η",
+    6: "στ", 7: "ζ", 8: "α", 9: "θ", 10: "ι"
+  }
+};
+
+/* ─────────────────────────────────────────────────────────
+   STATE
+───────────────────────────────────────────────────────── */
+
+const stState = { answers: {}, checked: false };
+const mcState = { answers: {}, checked: false };
+const maState = {
+  draggingChip: null,
+  pairs: {},        // colA id → colB id  (user pairings)
+  checked: false
+};
+
+/* ─────────────────────────────────────────────────────────
+   TABS
+───────────────────────────────────────────────────────── */
+
+function switchTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + tab).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+/* ─────────────────────────────────────────────────────────
+   BUILD – Σωστό/Λάθος
+───────────────────────────────────────────────────────── */
+
+function buildST() {
+  const wrap = document.getElementById('st-questions');
+  wrap.innerHTML = '';
+  stData.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'st-card-' + i;
+    card.innerHTML = `
+      <div class="q-text"><span class="q-num">${i+1}</span>${item.q}</div>
+      <div class="tf-btns">
+        <button class="tf-btn" id="st-s-${i}-true"  onclick="selectTF(${i}, true)">Σωστό</button>
+        <button class="tf-btn" id="st-s-${i}-false" onclick="selectTF(${i}, false)">Λάθος</button>
+      </div>
+      <div class="correction" id="st-hint-${i}"></div>
+      <div class="feedback" id="st-fb-${i}"></div>
+    `;
+    wrap.appendChild(card);
+  });
+}
+
+function selectTF(i, val) {
+  if (stState.checked) return;
+  stState.answers[i] = val;
+  const tBtn = document.getElementById('st-s-' + i + '-true');
+  const fBtn = document.getElementById('st-s-' + i + '-false');
+  const hintEl = document.getElementById('st-hint-' + i);
+  const correct = stData[i].ans;
+
+  // Reset hint
+  hintEl.classList.remove('show');
+  hintEl.innerHTML = '';
+
+  if (val === correct) {
+    tBtn.className = 'tf-btn' + (val === true  ? ' selected-correct' : '');
+    fBtn.className = 'tf-btn' + (val === false ? ' selected-correct' : '');
+    document.getElementById('st-card-' + i).classList.add('correct');
+    document.getElementById('st-card-' + i).classList.remove('wrong');
+  } else {
+    if (val) { tBtn.className = 'tf-btn selected-wrong'; }
+    else      { fBtn.className = 'tf-btn selected-wrong'; }
+    document.getElementById('st-card-' + i).classList.add('wrong');
+    document.getElementById('st-card-' + i).classList.remove('correct');
+    // Show correction hint if available
+    if (stData[i].hint) {
+      hintEl.innerHTML = '💡 ' + stData[i].hint;
+      hintEl.classList.add('show');
+    }
+  }
+  updateSTScore();
+}
+
+function updateSTScore() {
+  let correct = 0;
+  stData.forEach((item, i) => {
+    if (i in stState.answers && stState.answers[i] === item.ans) correct++;
+  });
+  document.getElementById('st-score').textContent = correct + ' / 20';
+}
+
+function checkAll(type) {
+  if (type === 'st') checkAllST();
+  else if (type === 'mc') checkAllMC();
+}
+
+function checkAllST() {
+  stState.checked = true;
+  let correct = 0;
+  stData.forEach((item, i) => {
+    const tBtn = document.getElementById('st-s-' + i + '-true');
+    const fBtn = document.getElementById('st-s-' + i + '-false');
+    const card = document.getElementById('st-card-' + i);
+    tBtn.disabled = true;
+    fBtn.disabled = true;
+    if (i in stState.answers) {
+      if (stState.answers[i] === item.ans) {
+        correct++;
+        card.classList.add('correct'); card.classList.remove('wrong');
+      } else {
+        card.classList.add('wrong'); card.classList.remove('correct');
+        if (item.ans === true)  tBtn.classList.add('reveal-correct');
+        else                    fBtn.classList.add('reveal-correct');
+      }
+    } else {
+      // unanswered – reveal
+      if (item.ans === true)  tBtn.classList.add('reveal-correct');
+      else                    fBtn.classList.add('reveal-correct');
+      card.classList.add('wrong');
+    }
+  });
+  showResult('st', correct, 20);
+}
+
+/* ─────────────────────────────────────────────────────────
+   BUILD – Πολλαπλής Επιλογής
+───────────────────────────────────────────────────────── */
+
+function buildMC() {
+  const wrap = document.getElementById('mc-questions');
+  wrap.innerHTML = '';
+  mcData.forEach((item, i) => {
+    const optsHTML = item.opts.map((o, j) =>
+      `<li id="mc-opt-${i}-${j}" onclick="selectMC(${i},${j})">${String.fromCharCode(945+j)}. ${o}</li>`
+    ).join('');
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'mc-card-' + i;
+    card.innerHTML = `
+      <div class="q-text"><span class="q-num">${i+1}</span>${item.q}</div>
+      <ul class="mc-options">${optsHTML}</ul>
+      <div class="correction" id="mc-hint-${i}"></div>
+      <div class="feedback" id="mc-fb-${i}"></div>
+    `;
+    wrap.appendChild(card);
+  });
+}
+
+function selectMC(i, j) {
+  if (mcState.checked) return;
+  // clear previous selection for this question
+  mcData[i].opts.forEach((_, k) => {
+    const el = document.getElementById('mc-opt-' + i + '-' + k);
+    el.className = '';
+  });
+  mcState.answers[i] = j;
+  const correct = mcData[i].ans;
+  const card = document.getElementById('mc-card-' + i);
+  const hintEl = document.getElementById('mc-hint-' + i);
+
+  // Reset hint
+  hintEl.classList.remove('show');
+  hintEl.innerHTML = '';
+
+  if (j === correct) {
+    document.getElementById('mc-opt-' + i + '-' + j).className = 'selected-correct';
+    card.classList.add('correct'); card.classList.remove('wrong');
+  } else {
+    // Mark wrong choice red, reveal correct choice green
+    document.getElementById('mc-opt-' + i + '-' + j).className = 'selected-wrong';
+    document.getElementById('mc-opt-' + i + '-' + correct).className = 'reveal-correct';
+    card.classList.add('wrong'); card.classList.remove('correct');
+    // Show hint
+    if (mcData[i].hint) {
+      hintEl.innerHTML = '💡 ' + mcData[i].hint;
+      hintEl.classList.add('show');
+    }
+  }
+  updateMCScore();
+}
+
+function updateMCScore() {
+  let correct = 0;
+  mcData.forEach((item, i) => {
+    if (i in mcState.answers && mcState.answers[i] === item.ans) correct++;
+  });
+  document.getElementById('mc-score').textContent = correct + ' / 20';
+}
+
+function checkAllMC() {
+  mcState.checked = true;
+  let correct = 0;
+  mcData.forEach((item, i) => {
+    const card = document.getElementById('mc-card-' + i);
+    item.opts.forEach((_, j) => {
+      const el = document.getElementById('mc-opt-' + i + '-' + j);
+      el.classList.add('disabled');
+    });
+    if (i in mcState.answers) {
+      if (mcState.answers[i] === item.ans) {
+        correct++;
+        card.classList.add('correct'); card.classList.remove('wrong');
+      } else {
+        card.classList.add('wrong'); card.classList.remove('correct');
+        document.getElementById('mc-opt-' + i + '-' + item.ans).classList.add('reveal-correct');
+      }
+    } else {
+      document.getElementById('mc-opt-' + i + '-' + item.ans).classList.add('reveal-correct');
+      card.classList.add('wrong');
+    }
+  });
+  showResult('mc', correct, 20);
+}
+
+/* ─────────────────────────────────────────────────────────
+   BUILD – Αντιστοίχιση (Drag & Drop)
+───────────────────────────────────────────────────────── */
+
+// Chip colours (one per colA item)
+const chipColors = [
+  '#c0392b','#e67e22','#27ae60','#8e44ad',
+  '#2980b9','#16a085','#d35400','#2c3e50',
+  '#7b1e1e','#1a6b3c'
+];
+
+function buildMA() {
+  const pool = document.getElementById('ma-pool');
+  const rows = document.getElementById('ma-rows');
+  pool.innerHTML = '';
+  rows.innerHTML = '';
+
+  // Create chips in pool (shuffled)
+  const shuffledA = [...maData.colA].sort(() => Math.random() - 0.5);
+  shuffledA.forEach((item, idx) => {
+    const chip = createChip(item, idx);
+    pool.appendChild(chip);
+  });
+
+  // Create rows for colB (shuffled)
+  const shuffledB = [...maData.colB].sort(() => Math.random() - 0.5);
+  shuffledB.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'match-row';
+    row.id = 'ma-row-' + item.id;
+
+    const dz = document.createElement('div');
+    dz.className = 'drop-zone';
+    dz.id = 'ma-dz-' + item.id;
+    dz.textContent = '…';
+    setupDropZone(dz, item.id);
+
+    const txt = document.createElement('div');
+    txt.className = 'match-b-text';
+    txt.innerHTML = item.label;
+
+    row.appendChild(dz);
+    row.appendChild(txt);
+    rows.appendChild(row);
+  });
+}
+
+function createChip(item, colorIdx) {
+  const chip = document.createElement('div');
+  chip.className = 'chip';
+  chip.id = 'ma-chip-' + item.id;
+  chip.dataset.aid = item.id;
+  chip.textContent = item.label.replace(/^\d+\.\s/, '');
+  chip.style.background = chipColors[colorIdx % chipColors.length];
+  chip.draggable = true;
+
+  // Desktop drag events
+  chip.addEventListener('dragstart', e => {
+    maState.draggingChip = item.id;
+    chip.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', item.id);
+  });
+  chip.addEventListener('dragend', () => {
+    chip.classList.remove('dragging');
+    maState.draggingChip = null;
+  });
+
+  // Touch events
+  chip.addEventListener('touchstart', onChipTouchStart, { passive: false });
+  chip.addEventListener('touchmove',  onChipTouchMove,  { passive: false });
+  chip.addEventListener('touchend',   onChipTouchEnd,   { passive: false });
+
+  return chip;
+}
+
+function setupDropZone(dz, bid) {
+  dz.addEventListener('dragover', e => {
+    e.preventDefault();
+    dz.classList.add('drag-over');
+  });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault();
+    dz.classList.remove('drag-over');
+    if (maState.checked) return;
+    const aid = parseInt(e.dataTransfer.getData('text/plain'));
+    placeChipInZone(aid, bid);
+  });
+}
+
+function placeChipInZone(aid, bid) {
+  if (maState.checked) return;
+
+  // If zone already has a chip, return it to pool first
+  const existingAid = maState.pairs[Object.keys(maState.pairs).find(k => maState.pairs[k] === bid)];
+  const prevAid = Object.keys(maState.pairs).find(k => maState.pairs[k] === bid);
+  if (prevAid) {
+    returnChipToPool(parseInt(prevAid));
+    delete maState.pairs[prevAid];
+  }
+
+  // If chip was already placed somewhere else, clear that zone
+  if (maState.pairs[aid]) {
+    const oldBid = maState.pairs[aid];
+    const oldDz = document.getElementById('ma-dz-' + oldBid);
+    if (oldDz) { oldDz.innerHTML = ''; oldDz.textContent = '…'; oldDz.classList.remove('filled'); }
+    delete maState.pairs[aid];
+  }
+
+  // Place chip in new zone
+  maState.pairs[aid] = bid;
+  const chip = document.getElementById('ma-chip-' + aid);
+  const dz   = document.getElementById('ma-dz-' + bid);
+  if (!chip || !dz) return;
+
+  dz.textContent = '';
+  dz.classList.add('filled');
+  dz.appendChild(chip);
+  updateMAScore();
+}
+
+function returnChipToPool(aid) {
+  const chip = document.getElementById('ma-chip-' + aid);
+  if (chip) document.getElementById('ma-pool').appendChild(chip);
+}
+
+/* ── Touch drag support ── */
+let _touchChip = null, _touchClone = null;
+
+function onChipTouchStart(e) {
+  if (maState.checked) return;
+  _touchChip = e.currentTarget;
+  const rect = _touchChip.getBoundingClientRect();
+  _touchClone = _touchChip.cloneNode(true);
+  _touchClone.style.cssText = `position:fixed;pointer-events:none;opacity:.75;z-index:9999;
+    width:${rect.width}px;top:${rect.top}px;left:${rect.left}px;margin:0;`;
+  document.body.appendChild(_touchClone);
+  e.preventDefault();
+}
+
+function onChipTouchMove(e) {
+  if (!_touchClone) return;
+  const t = e.touches[0];
+  _touchClone.style.top  = (t.clientY - 20) + 'px';
+  _touchClone.style.left = (t.clientX - 50) + 'px';
+  e.preventDefault();
+}
+
+function onChipTouchEnd(e) {
+  if (!_touchClone || !_touchChip) return;
+  const t = e.changedTouches[0];
+  _touchClone.remove(); _touchClone = null;
+
+  // find drop zone under finger
+  const el = document.elementFromPoint(t.clientX, t.clientY);
+  const dz = el ? el.closest('.drop-zone') : null;
+  if (dz) {
+    const bid = dz.id.replace('ma-dz-', '');
+    const aid = parseInt(_touchChip.dataset.aid);
+    placeChipInZone(aid, bid);
+  }
+  _touchChip = null;
+  e.preventDefault();
+}
+
+function updateMAScore() {
+  // score not shown until check
+}
+
+function checkMatching() {
+  if (maState.checked) return;
+  maState.checked = true;
+  let correct = 0;
+
+  // Disable all chips
+  document.querySelectorAll('.chip').forEach(c => c.classList.add('disabled'));
+
+  maData.colA.forEach(item => {
+    const aid = item.id;
+    if (aid in maState.pairs) {
+      const bid = maState.pairs[aid];
+      const row = document.getElementById('ma-row-' + bid);
+      const dz  = document.getElementById('ma-dz-'  + bid);
+      const chip = document.getElementById('ma-chip-' + aid);
+      if (String(maData.correct[aid]) === String(bid)) {
+        correct++;
+        if (row)  row.classList.add('correct');
+        if (dz)   dz.classList.add('correct');
+      } else {
+        if (row)  row.classList.add('wrong');
+        if (dz)   dz.classList.add('wrong');
+        // show correct answer label on the row
+        const corrBid = maData.correct[aid];
+        const corrRow = document.getElementById('ma-row-' + corrBid);
+        if (corrRow) {
+          const hint = document.createElement('div');
+          hint.style.cssText = 'font-size:.75rem;color:#2e7d32;margin-top:.25rem;grid-column:1/-1;';
+          hint.innerHTML = '✓ Σωστό: ' + item.label.replace(/^\d+\.\s/, '');
+          corrRow.appendChild(hint);
+        }
+      }
+    }
+  });
+
+  document.getElementById('ma-score').textContent = correct + ' / 10';
+  showResult('ma', correct, 10);
+}
+
+/* ─────────────────────────────────────────────────────────
+   RESULT
+───────────────────────────────────────────────────────── */
+
+function showResult(type, score, total) {
+  const panel = document.getElementById(type + '-result');
+  const pct = Math.round(score / total * 100);
+  let emoji, msg;
+  if (pct === 100)     { emoji = '🏆'; msg = 'Άριστα! Τέλειο σκορ!'; }
+  else if (pct >= 80)  { emoji = '🌟'; msg = 'Πολύ καλά! Εξαιρετική δουλειά!'; }
+  else if (pct >= 60)  { emoji = '👍'; msg = 'Καλά! Λίγη ακόμη προσπάθεια!'; }
+  else if (pct >= 40)  { emoji = '📚'; msg = 'Χρειάζεται επανάληψη.'; }
+  else                 { emoji = '💪'; msg = 'Μελέτησε ξανά την εισαγωγή!'; }
+
+  panel.innerHTML = `
+    <div class="grade-emoji">${emoji}</div>
+    <h3>${score} / ${total} (${pct}%)</h3>
+    <p>${msg}</p>
+  `;
+  panel.classList.add('show');
+}
+
+/* ─────────────────────────────────────────────────────────
+   RESET
+───────────────────────────────────────────────────────── */
+
+function resetSection(type) {
+  if (type === 'st') {
+    stState.answers = {};
+    stState.checked = false;
+    document.getElementById('st-score').textContent = '0 / 20';
+    document.getElementById('st-result').classList.remove('show');
+    buildST();
+  } else if (type === 'mc') {
+    mcState.answers = {};
+    mcState.checked = false;
+    document.getElementById('mc-score').textContent = '0 / 20';
+    document.getElementById('mc-result').classList.remove('show');
+    buildMC();
+  } else if (type === 'ma') {
+    maState.draggingChip = null;
+    maState.pairs = {};
+    maState.checked = false;
+    document.getElementById('ma-score').textContent = '0 / 10';
+    document.getElementById('ma-result').classList.remove('show');
+    buildMA();
+  }
+}
+
+/* ─────────────────────────────────────────────────────────
+   INIT
+───────────────────────────────────────────────────────── */
+
+buildST();
+buildMC();
+buildMA();
+</script>
+</body>
+</html>
